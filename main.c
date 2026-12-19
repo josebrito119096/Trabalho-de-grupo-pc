@@ -138,7 +138,7 @@ void main()
 		}
 		else if (opcao == 2)
 		{
-			simular_objetivo(habitabilidade, quantidade_zonas);
+			
 		}
 	}while(opcao != 0);
 	
