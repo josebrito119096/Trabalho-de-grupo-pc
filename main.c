@@ -53,7 +53,6 @@ void ler_habitabilidade(int habitabilidade[], int quantidade_zonas, int opcao)
 }
 void classificar_zonas(int habitabilidade[], int quantidade_zonas, int num_categorias[])
 {
-	// 1.Inadequadas (0 - 40) 2.Aceitáveis (41 - 60) 3.Favoráveis (61 - 80) 4.Excelentes (81 - 100)
 	printf("\n |  Zona  | Habitabilidade |  Classificação |\n");
 	for (int i = 0; i < quantidade_zonas; i++)
 	{
@@ -101,11 +100,75 @@ void ordenar_zonas(int habitabilidade[], int quantidade_zonas, int ordem[])
 			{
 				temp = ordem[j];
 				ordem[j] = ordem[j+1];
-				ordem[j+1] = aux;
+				ordem[j+1] = temp;
 			}
 		}
 	}
 }
+ 
+int selecionar_zonas(int habitabilidade[], int quantidade_zonas, int objetivo, int zonas_escolhidas[], int *pontuacao_total)
+{
+	int ordem[50], num_escolhidas = 0;
+	*pontuacao_total = 0;
+ 
+	ordenar_zonas(habitabilidade, quantidade_zonas, ordem);
+ 
+	for (int i = 0; i < quantidade_zonas && *pontuacao_total < objetivo; i++)
+	{
+		zonas_escolhidas[num_escolhidas] = ordem[i];
+		*pontuacao_total += habitabilidade[ordem[i]];
+		num_escolhidas++;
+	}
+	return num_escolhidas;
+}
+ 
+char *estado_missao(int pontuacao_total, int num_escolhidas, int objetivo)
+{
+	double media;
+	if (pontuacao_total < objetivo || num_escolhidas == 0)
+	{
+		return "Missão Arriscada";
+	}
+	media = (double)pontuacao_total / num_escolhidas;
+	if (media >= 80)
+	{
+		return "Missão Muito Promissora";
+	}
+	if (media >= 60)
+	{
+		return "Missão Promissora";
+	}
+	return "Missão Arriscada";
+}
+ 
+void simular_objetivo(int habitabilidade[], int quantidade_zonas)
+{
+	int objetivo, zona_num, zonas_escolhidas[50], num_escolhidas, pontuacao_total;
+ 
+	do{
+		printf("\nDefina a pontuação total de habitabilidade que pretende atingir: \n");   
+		scanf("%d", &objetivo);
+		if (objetivo < 1) {
+			printf("Objetivo inválido! Introduza um valor positivo.\n");
+		}
+	}while(objetivo < 1);
+ 
+	num_escolhidas = selecionar_zonas(habitabilidade, quantidade_zonas, objetivo, zonas_escolhidas, &pontuacao_total);
+	printf("\nNúmero de zonas necessárias: %d \n", num_escolhidas);
+	printf("Zonas selecionadas para colonização: \n");
+	for (int i = 0; i < num_escolhidas; i++)
+	{
+		zona_num = zonas_escolhidas[i] + 1;
+		printf("Zona %d - Habitabilidade %d \n", zona_num, habitabilidade[zona_num - 1]);
+	}
+	printf("Pontuação total obtida: %d \n", pontuacao_total);
+	if (pontuacao_total < objetivo)
+	{
+		printf("Aviso: Não é possível atingir o objetivo.\n");
+	}
+	printf("Estado global: %s \n", estado_missao(pontuacao_total, num_escolhidas, objetivo));
+}
+ 
 
 void main() 
 {
@@ -138,7 +201,7 @@ void main()
 		}
 		else if (opcao == 2)
 		{
-			
+			simular_objetivo(habitabilidade, quantidade_zonas);
 		}
 	}while(opcao != 0);
 	
