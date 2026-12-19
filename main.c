@@ -17,18 +17,17 @@ int ler_quantidade_zonas()
 	return quantidade_zonas;
 }
 
-int ler_opcao()
+
+int ler_opcao(int minimo, int maximo)
 {
 	int opcao;
 	do{
-		printf("\n1 - Introduzir pontuações manualmente\n");
-		printf("2 - Modo simulação aleatória\n");
-		printf("Selecione o tipo de simulação que deseja: ");
+		printf("Selecione a opção que deseja: ");
 		scanf("%d", &opcao);
-		if (opcao != 1 && opcao != 2) {
-			printf("Opção inválida! Escolha 1 ou 2.\n");
+		if (opcao < minimo || opcao > maximo) {
+			printf("Opção inválida! Escolha um valor entre %d e %d.\n", minimo, maximo);
 		}
-	}while(opcao != 1 && opcao != 2);
+	}while(opcao < minimo || opcao > maximo);
 	return opcao;
 }
 
@@ -52,8 +51,6 @@ void ler_habitabilidade(int habitabilidade[], int quantidade_zonas, int opcao)
 		}
 	}
 }
-
-
 void classificar_zonas(int habitabilidade[], int quantidade_zonas, int num_categorias[])
 {
 	// 1.Inadequadas (0 - 40) 2.Aceitáveis (41 - 60) 3.Favoráveis (61 - 80) 4.Excelentes (81 - 100)
@@ -114,16 +111,35 @@ void main()
 {
 	SetConsoleOutputCP(CP_UTF8);
 	
-	int quantidade_zonas, zona_num, opcao, objetivo, num_categorias[4] = {0, 0, 0, 0};
-	int zonas_escolhidas[50], num_escolhidas, pontuacao_total;
+	int quantidade_zonas, opcao, num_categorias[4] = {0, 0, 0, 0};
  
 	srand(time(NULL));
  
 	printf("«Projeto NOVA TERRA: Seleção de Zonas para Colonização» \n");
 	quantidade_zonas = ler_quantidade_zonas();
-	opcao = ler_opcao();
+ 
+	printf("\n1 - Introduzir pontuações manualmente\n");
+	printf("2 - Modo simulação aleatória\n");
+	opcao = ler_opcao(1, 2);
  
 	int habitabilidade[quantidade_zonas];
 	ler_habitabilidade(habitabilidade, quantidade_zonas, opcao);
-	classificar_zonas(habitabilidade, quantidade_zonas, num_categorias);
+ 
+	do{
+		printf("\n===== MENU =====\n");
+		printf("1 - Ver zonas e classificação\n");
+		printf("2 - Simulação de objetivo\n");
+		printf("0 - Sair\n");
+		opcao = ler_opcao(0, 2);
+ 
+		if (opcao == 1)
+		{
+			classificar_zonas(habitabilidade, quantidade_zonas, num_categorias);
+		}
+		else if (opcao == 2)
+		{
+			simular_objetivo(habitabilidade, quantidade_zonas);
+		}
+	}while(opcao != 0);
+	
 }
